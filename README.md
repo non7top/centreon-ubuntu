@@ -2,7 +2,7 @@
 
 Centreon packages rebuilt for Ubuntu 26.04 (resolute).
 
-**Status:** `centreon-collect` (Engine, Broker, connectors), `centreon-common` and `pnp4nagios` are published. The web interface and Gorgone are not built yet. `pnp4nagios` has not been install-tested.
+**Status:** `centreon-collect` (Engine, Broker, connectors), `centreon-common`, Gorgone, `centreon-perl-libs`, the Perl libraries missing from Ubuntu and `pnp4nagios` are published. The web interface is not built yet. `pnp4nagios` has not been install-tested.
 
 ## Install
 
@@ -22,8 +22,9 @@ Centreon publishes `.deb` packages for Debian 13 (trixie) and RPMs for EL 9 and 
 
 ## How it is built
 
-- Upstream sources are built for resolute in containers (`make collect`, `make pnp4nagios`, `make install-test`).
+- Upstream sources are built for resolute in containers (`make collect`, `make pnp4nagios`, `make perl-libs`, `make gorgone`) and tested by `make install-test`, `make perl-test` and `make gorgone-test`.
 - `release.yml` signs every file keylessly (Sigstore, GitHub Actions OIDC) and publishes the apt repository to the `gh-pages` branch.
+- Gorgone is patched where upstream's module does not compile (`docker/gorgone-patches/`).
 - Releases carry upstream's tag names (for example `centreon-collect-26.10.3`), and each package keeps its upstream version.
 - Planned: rebuild on a schedule when upstream tags a new release.
 
