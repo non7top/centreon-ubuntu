@@ -14,6 +14,7 @@ Centreon publishes `.deb` packages for Debian 13 (trixie) and RPMs for EL 9 and 
 - Sign every file in the apt repository keylessly with [apt-cosign](https://github.com/non7top/apt-cosign) (Sigstore, GitHub Actions OIDC).
 - Publish the signed repository on GitHub Pages from the `gh-pages` branch, using apt-cosign's `publish-apt-repo` action.
 - Rebuild on a schedule when upstream tags a new release.
+- Releases carry upstream's tag names (for example `centreon-collect-26.10.3`), and each package keeps its upstream version.
 
 Planned consumer line, valid once the first release is published and apt-cosign is installed:
 
