@@ -1,7 +1,14 @@
 export DOCKER_UID := $(shell id -u)
 export DOCKER_GID := $(shell id -g)
+include upstream.env
+export COLLECT_VERSION COMMON_VERSION COLLECT_COMMIT PKG_RELEASE
 
-.PHONY: lint
+.PHONY: lint collect
+
+collect:
+	mkdir -p dist
+	docker compose build collect
+	docker compose run --rm collect; status=$$?; docker compose down; exit $$status
 
 lint:
 	docker compose build lint
