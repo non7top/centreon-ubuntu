@@ -34,7 +34,7 @@ services:
       - PKG_RELEASE
     volumes:
       - ./dist:/out
-      - ccache:/ccache
+      - ${COLLECT_CACHE:-collect}:/cache
     command: build-collect
 
   pnp4nagios:
@@ -60,9 +60,9 @@ services:
     command: bash /install-test.sh
 
 volumes:
-  ccache:
-    name: centreon-ubuntu_ccache-cache
-    labels: {<<: *labels, local.purpose: compiler cache, local.lifecycle: cache}
+  collect:
+    name: centreon-ubuntu_collect-cache
+    labels: {<<: *labels, local.purpose: vcpkg and compiler cache, local.lifecycle: cache}
   precommit:
     name: centreon-ubuntu_precommit-cache
     labels: {<<: *labels, local.purpose: pre-commit hooks, local.lifecycle: cache}

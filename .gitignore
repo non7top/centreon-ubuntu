@@ -1,5 +1,6 @@
 /build/
 /dist/
+/.cache/
 /src/
 /apt-repo/
 /.claude/
