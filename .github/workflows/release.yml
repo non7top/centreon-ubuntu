@@ -1,0 +1,74 @@
+name: release
+
+on:
+  push:
+    branches: [master]
+    paths: [upstream.env, .github/workflows/release.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    # signatures must come from master: consumers trust this workflow's identity
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      BUILD_JOBS: 4
+      COLLECT_CACHE: ./.cache
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: .cache
+          key: collect-${{ hashFiles('upstream.env', 'docker/collect.Dockerfile') }}-${{ github.run_id }}
+          restore-keys: |
+            collect-${{ hashFiles('upstream.env', 'docker/collect.Dockerfile') }}-
+            collect-
+
+      # created here, or docker creates it owned by root
+      - run: mkdir -p .cache
+
+      # one run builds everything: publishing replaces the whole apt repo
+      - run: make collect pnp4nagios
+
+      - run: make install-test
+
+      - id: sign-bin
+        uses: non7top/apt-cosign/.github/actions/fetch-apt-cosign-sign@v0.9.1
+        with:
+          version: 0.9.1
+          github-token: ${{ github.token }}
+
+      - name: Sign the packages
+        env:
+          SIGN_BIN: ${{ steps.sign-bin.outputs.bin-path }}
+        run: |
+          for deb in dist/*.deb; do
+            "$SIGN_BIN" "$deb"
+          done
+
+      - name: Release under the upstream tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -a
+          . ./upstream.env
+          ci/release.sh
+
+      - uses: non7top/apt-cosign/.github/actions/publish-apt-repo@v0.9.1
+        with:
+          sign-bin: ${{ steps.sign-bin.outputs.bin-path }}
+          branch: gh-pages
+          origin: centreon-ubuntu
+          description: Centreon packages for Ubuntu 26.04
+          commit-message: apt repo from ${{ github.sha }}
+          github-token: ${{ github.token }}
