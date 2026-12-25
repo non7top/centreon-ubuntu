@@ -24,6 +24,12 @@ deb [trusted=yes] sigstore+https://non7top.github.io/centreon-ubuntu/ ./
 
 `trusted=yes` is deliberate: trust comes from the Sigstore verification done by the `sigstore+https` apt method, not from an apt keyring.
 
+## pnp4nagios
+
+The package only graphs RRD files you already have. Nothing feeds it new data: upstream's `npcdmod` broker module is not built, Centreon Engine 26.10 is not configured for performance data files, and `npcd` is not enabled.
+
+It needs PHP 8.4, which Ubuntu 26.04 does not ship (deb.sury.org does). Its Apache alias `/pnp4nagios` has no authentication.
+
 ## Upstream
 
 - [centreon/centreon](https://github.com/centreon/centreon) (web, has its own `packaging` directory)
