@@ -1,7 +1,7 @@
 export DOCKER_UID := $(shell id -u)
 export DOCKER_GID := $(shell id -g)
 include upstream.env
-export COLLECT_VERSION COLLECT_COMMIT PKG_RELEASE
+export COLLECT_VERSION COMMON_VERSION COLLECT_COMMIT PKG_RELEASE
 
 .PHONY: lint collect
 

@@ -2,7 +2,7 @@
 # Build centreon-collect and its .deb packages into /out.
 set -euo pipefail
 
-: "${COLLECT_VERSION:?}" "${COLLECT_COMMIT:?}" "${PKG_RELEASE:?}"
+: "${COLLECT_VERSION:?}" "${COMMON_VERSION:?}" "${COLLECT_COMMIT:?}" "${PKG_RELEASE:?}"
 jobs=${BUILD_JOBS:-6}
 
 export HOME=/tmp/home CCACHE_DIR=/ccache
@@ -46,11 +46,14 @@ find build -type f \( -name '*.so' -o -perm -u+x \) -print0 |
 rm -f packaging/centreon-collect/*{debuginfo,selinux}*.yaml packaging/centreon-common/*selinux*.yaml
 
 # variables read by the upstream nfpm files; a deb carries the distro in RELEASE
-export VERSION=$COLLECT_VERSION RELEASE="$PKG_RELEASE+ubuntu26.04" DIST="" ARCH=amd64
-export COMMIT_HASH=$COLLECT_COMMIT MAJOR_VERSION=${COLLECT_VERSION%.*}
+export RELEASE="$PKG_RELEASE+ubuntu26.04" DIST="" ARCH=amd64 COMMIT_HASH=$COLLECT_COMMIT
 export RPM_SIGNING_KEY_FILE="" RPM_SIGNING_KEY_ID=""
 
-for dir in packaging/centreon-common packaging/centreon-collect; do
+# upstream versions each component on its own
+for component in common:$COMMON_VERSION collect:$COLLECT_VERSION; do
+    dir=packaging/centreon-${component%:*}
+    export VERSION=${component#*:}
+    export MAJOR_VERSION=${VERSION%.*}
     for config in "$dir"/*.yaml; do
         printf '  - src: /tmp/src/LICENSE.md\n    dst: /usr/share/doc/%s/copyright\n' \
             "$(sed -n 's/^name: *"\?\([^"]*\)"\?$/\1/p' "$config")" >/tmp/copyright.yaml

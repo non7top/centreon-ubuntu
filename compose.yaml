@@ -29,6 +29,7 @@ services:
     environment:
       - BUILD_JOBS
       - COLLECT_VERSION
+      - COMMON_VERSION
       - COLLECT_COMMIT
       - PKG_RELEASE
     volumes:
