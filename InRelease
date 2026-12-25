@@ -1,0 +1,12 @@
+Origin: centreon-ubuntu
+Label: centreon-ubuntu
+Suite: stable
+Codename: stable
+Architectures: all amd64
+Components: main
+Description: Centreon packages for Ubuntu 26.04
+Date: Fri, 25 Dec 2026 07:43:54 +0000
+SHA256:
+ cb827c7c2de0a3bacd70e4aa65e24246fecc98b8ddd46cd39e1c102646ccb964 18418 Packages
+ c694d2f9b1f93c183220d004b53ea1a50a455e4480235f31265c86ec434ca28e 5026 Packages.gz
+ bcfffdf99655e55e1315fb5b2ccfafb2f6bd60d453b3db27d4e7295babc0f231 4812 Packages.xz
