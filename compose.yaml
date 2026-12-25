@@ -1,0 +1,27 @@
+name: centreon-ubuntu
+
+x-labels: &labels
+  local.repo: non7top/centreon-ubuntu
+
+services:
+  lint:
+    image: centreon-ubuntu-lint
+    build:
+      context: docker
+      dockerfile: lint.Dockerfile
+    user: "${DOCKER_UID:-1000}:${DOCKER_GID:-1000}"
+    labels: {<<: *labels, local.purpose: lint, local.lifecycle: disposable}
+    working_dir: /repo
+    volumes:
+      - .:/repo
+      - precommit:/cache
+    command: pre-commit run --all-files
+
+volumes:
+  precommit:
+    name: centreon-ubuntu_precommit-cache
+    labels: {<<: *labels, local.purpose: pre-commit hooks, local.lifecycle: cache}
+
+networks:
+  default:
+    labels: {<<: *labels, local.purpose: default network, local.lifecycle: disposable}
