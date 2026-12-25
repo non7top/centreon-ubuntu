@@ -50,5 +50,7 @@
     "permissions": {"enabled": true, "allowed_actions": "all"},
     "workflow": {"default_workflow_permissions": "read", "can_approve_pull_request_reviews": false}
   },
+  "x-comment-pages": "The apt repository, written by release.yml. https://docs.github.com/en/rest/pages/pages#update-information-about-a-github-pages-site",
+  "pages": {"build_type": "legacy", "source": {"branch": "gh-pages", "path": "/"}},
   "vulnerability_alerts": true
 }
