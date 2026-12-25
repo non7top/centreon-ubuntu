@@ -50,14 +50,27 @@ services:
       - ./dist:/out
     command: build-pnp4nagios
 
+  perl-libs:
+    image: centreon-ubuntu-perl-libs
+    build:
+      context: .
+      dockerfile: docker/perl-libs.Dockerfile
+    user: "${DOCKER_UID:-1000}:${DOCKER_GID:-1000}"
+    labels: {<<: *labels, local.purpose: build perl libraries, local.lifecycle: disposable}
+    environment:
+      - PKG_RELEASE
+    volumes:
+      - ./dist:/out
+    command: bash /build.sh
+
   install-test:
     image: ubuntu:26.04
     # root: the test installs packages
     labels: {<<: *labels, local.purpose: install test, local.lifecycle: disposable}
     volumes:
       - ./dist:/debs:ro
-      - ./docker/install-test.sh:/install-test.sh:ro
-    command: bash /install-test.sh
+      - ./docker:/tests:ro
+    command: bash /tests/install-test.sh
 
 volumes:
   collect:

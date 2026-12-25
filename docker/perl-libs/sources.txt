@@ -1,0 +1,4 @@
+libnet-curl-perl 0.60 f1a84e8ef4fde7759c8913b87c8b6582b795345d7012cae52392a8e1500433f8 https://cpan.metacpan.org/authors/id/S/SY/SYP/Net-Curl-0.60.tar.gz
+libssh-session-perl 1.2 a26b8d718daf7583f6a869ebbf544f311cdabbfe0250d23c8752b5b3cdb67b0a https://cpan.metacpan.org/authors/id/Q/QG/QGARNIER/Libssh-Session-1.2.tar.gz
+libcrypt-openssl-aes-perl 0.23 a70bc89c8d5eabde9b83dec7131b756c247b5c1fb8980f23a42bdd47751d4887 https://cpan.metacpan.org/authors/id/T/TI/TIMLEGGE/Crypt-OpenSSL-AES-0.23.tar.gz
+libmojo-ioloop-signal-perl 0.003 b9256b631c5546de22133798e065aded012735fde2fc8bb273d5323d5321ba67 https://cpan.metacpan.org/authors/id/S/SK/SKAJI/Mojo-IOLoop-Signal-0.003.tar.gz

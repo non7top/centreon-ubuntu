@@ -12,14 +12,24 @@ release() {
         echo "release.sh: no packages for $tag" >&2
         exit 1
     fi
-    local files=()
-    for deb in "$@"; do
-        files+=("$deb" "$deb.sigstore")
-    done
-    gh release view "$tag" >/dev/null 2>&1 ||
+    local published
+    published=$(gh release view "$tag" --json assets --jq '.assets[].name' 2>/dev/null) || {
         gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" \
             --notes "Built from upstream $tag for Ubuntu 26.04 (resolute)."
-    gh release upload "$tag" --clobber "${files[@]}"
+        published=
+    }
+    # a published package never changes: the rebuild is swapped for the released bytes
+    local asset
+    for deb in "$@"; do
+        # GitHub rewrites characters such as ~ in asset names
+        asset=${deb//\~/.}
+        if grep -qxF "$asset.sigstore" <<<"$published"; then
+            gh release download "$tag" --clobber --pattern "$asset" --output "$deb"
+            gh release download "$tag" --clobber --pattern "$asset.sigstore" --output "$deb.sigstore"
+        else
+            gh release upload "$tag" --clobber "$deb" "$deb.sigstore"
+        fi
+    done
 }
 
 shopt -s nullglob
@@ -30,6 +40,13 @@ for deb in centreon-*.deb; do
     [[ $deb == centreon-common_* ]] || collect+=("$deb")
 done
 release "centreon-collect-$COLLECT_VERSION" "${collect[@]}"
+
+# CPAN libraries are tagged <package>-<CPAN version>
+for deb in lib*.deb; do
+    name=${deb%%_*}
+    version=${deb#*_}
+    release "$name-${version%%-*}" "$deb"
+done
 
 pnp=(pnp4nagios_*.deb)
 # pnp4nagios_<upstream version>-<our release>+ubuntu26.04_amd64.deb
