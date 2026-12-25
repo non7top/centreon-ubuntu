@@ -28,6 +28,10 @@ make all
 # fakeroot: the Makefiles chown; NOSAMPLES: the samples are generated from a nagios.cfg
 fakeroot make DESTDIR="$root" NOSAMPLES=1 install install-init
 
+# a PHP 8 deprecation notice otherwise turns graph pages into "Unknown Error"
+index=$root/usr/local/pnp4nagios/share/index.php
+sed -i 's/^error_reporting(E_ALL & ~E_STRICT);$/error_reporting(E_ALL \& ~E_STRICT \& ~E_DEPRECATED);/' "$index"
+grep -q '~E_DEPRECATED' "$index"
 # pnp4nagios refuses to serve graphs while its installer page exists
 rm -f "$root/usr/local/pnp4nagios/share/install.php"
 install -D -m 0644 /opt/pnp4nagios/apache.conf "$root/etc/apache2/conf-available/pnp4nagios.conf"
@@ -49,10 +53,10 @@ depends:
   - librrds-perl
   - libgd-perl
   - perl
-  - php-fpm
-  - php-gd
-  - php-mbstring
-  - php-xml
+  - php8.4-fpm
+  - php8.4-gd
+  - php8.4-mbstring
+  - php8.4-xml
   - rrdtool
 recommends:
   - apache2
