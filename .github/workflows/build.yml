@@ -3,6 +3,10 @@ name: build
 on:
   pull_request:
     paths: [upstream.env, compose.yaml, Makefile, 'docker/**', .github/workflows/build.yml]
+  # a pull request can only restore caches saved on its own branch or on master
+  push:
+    branches: [master]
+    paths: [upstream.env, compose.yaml, Makefile, 'docker/**', .github/workflows/build.yml]
   workflow_dispatch:
 
 permissions:
@@ -21,10 +25,30 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BUILD_JOBS: 4
+      COLLECT_CACHE: ./.cache
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/cache/restore@v6
+        if: matrix.target == 'collect'
+        with:
+          path: .cache
+          key: collect-${{ hashFiles('upstream.env', 'docker/collect.Dockerfile') }}-${{ github.run_id }}
+          restore-keys: |
+            collect-${{ hashFiles('upstream.env', 'docker/collect.Dockerfile') }}-
+            collect-
+
+      # created here, or docker creates it owned by root
+      - run: mkdir -p .cache
+
       - run: make ${{ matrix.target }}
+
+      # also after a failed build, to keep what did compile
+      - uses: actions/cache/save@v6
+        if: ${{ !cancelled() && matrix.target == 'collect' }}
+        with:
+          path: .cache
+          key: collect-${{ hashFiles('upstream.env', 'docker/collect.Dockerfile') }}-${{ github.run_id }}
 
       - run: make install-test
         if: matrix.target == 'collect'

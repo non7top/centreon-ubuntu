@@ -5,8 +5,8 @@ set -euo pipefail
 : "${COLLECT_VERSION:?}" "${COMMON_VERSION:?}" "${COLLECT_COMMIT:?}" "${PKG_RELEASE:?}"
 jobs=${BUILD_JOBS:-6}
 
-export HOME=/tmp/home CCACHE_DIR=/ccache
-mkdir -p "$HOME"
+export HOME=/tmp/home
+mkdir -p "$HOME" "$VCPKG_DEFAULT_BINARY_CACHE" "$CCACHE_DIR"
 rm -rf /tmp/src
 cp -r /opt/collect /tmp/src
 cd /tmp/src
@@ -16,6 +16,7 @@ cmake -S . -B build -GNinja \
     -DVCPKG_OVERLAY_TRIPLETS=/tmp/src/custom-triplets \
     -DVCPKG_OVERLAY_PORTS=/tmp/src/overlays \
     -DVCPKG_TARGET_TRIPLET=x64-linux \
+    -DVCPKG_INSTALL_OPTIONS=--clean-after-build \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
     -DCMAKE_C_COMPILER_LAUNCHER=ccache \
     -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
