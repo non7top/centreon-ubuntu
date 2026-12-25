@@ -2,27 +2,30 @@
 
 Centreon packages rebuilt for Ubuntu 26.04 (resolute).
 
-**Status: scaffold only.** Nothing is built or published yet.
+**Status:** `centreon-collect` (Engine, Broker, connectors), `centreon-common` and `pnp4nagios` are published. The web interface and Gorgone are not built yet. `pnp4nagios` has not been install-tested.
+
+## Install
+
+First install [apt-cosign](https://github.com/non7top/apt-cosign#install). Then:
+
+```
+echo 'deb [trusted=yes] sigstore+https://non7top.github.io/centreon-ubuntu/ ./' | sudo tee /etc/apt/sources.list.d/centreon-ubuntu.list
+sudo apt-get update
+sudo apt-get install centreon-collect centreon-common
+```
+
+`trusted=yes` is deliberate: trust comes from the Sigstore verification done by the `sigstore+https` apt method, not from an apt keyring.
 
 ## Why
 
 Centreon publishes `.deb` packages for Debian 13 (trixie) and RPMs for EL 9 and 10. Its apt repository has a `trixie-26.10-stable` suite and no `resolute-26.10-stable` one (checked 2026-12-23), so the vendor install steps fail on Ubuntu 26.04. Ubuntu is not in Centreon's supported OS list.
 
-## Plan
+## How it is built
 
-- Rebuild the Centreon components from upstream sources for resolute, in a container, never on the host.
-- Sign every file in the apt repository keylessly with [apt-cosign](https://github.com/non7top/apt-cosign) (Sigstore, GitHub Actions OIDC).
-- Publish the signed repository on GitHub Pages from the `gh-pages` branch, using apt-cosign's `publish-apt-repo` action.
-- Rebuild on a schedule when upstream tags a new release.
+- Upstream sources are built for resolute in containers (`make collect`, `make pnp4nagios`, `make install-test`).
+- `release.yml` signs every file keylessly (Sigstore, GitHub Actions OIDC) and publishes the apt repository to the `gh-pages` branch.
 - Releases carry upstream's tag names (for example `centreon-collect-26.10.3`), and each package keeps its upstream version.
-
-Planned consumer line, valid once the first release is published and apt-cosign is installed:
-
-```
-deb [trusted=yes] sigstore+https://non7top.github.io/centreon-ubuntu/ ./
-```
-
-`trusted=yes` is deliberate: trust comes from the Sigstore verification done by the `sigstore+https` apt method, not from an apt keyring.
+- Planned: rebuild on a schedule when upstream tags a new release.
 
 ## pnp4nagios
 
