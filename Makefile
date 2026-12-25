@@ -3,7 +3,12 @@ export DOCKER_GID := $(shell id -g)
 include upstream.env
 export COLLECT_VERSION COMMON_VERSION COLLECT_COMMIT PKG_RELEASE
 
-.PHONY: lint collect
+.PHONY: lint collect pnp4nagios
+
+pnp4nagios:
+	mkdir -p dist
+	docker compose build pnp4nagios
+	docker compose run --rm pnp4nagios; status=$$?; docker compose down; exit $$status
 
 collect:
 	mkdir -p dist

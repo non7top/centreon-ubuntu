@@ -37,6 +37,19 @@ services:
       - ccache:/ccache
     command: build-collect
 
+  pnp4nagios:
+    image: centreon-ubuntu-pnp4nagios
+    build:
+      context: docker
+      dockerfile: pnp4nagios.Dockerfile
+    user: "${DOCKER_UID:-1000}:${DOCKER_GID:-1000}"
+    labels: {<<: *labels, local.purpose: build pnp4nagios, local.lifecycle: disposable}
+    environment:
+      - PKG_RELEASE
+    volumes:
+      - ./dist:/out
+    command: build-pnp4nagios
+
 volumes:
   ccache:
     name: centreon-ubuntu_ccache-cache

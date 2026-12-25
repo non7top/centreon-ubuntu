@@ -13,17 +13,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  collect:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [collect, pnp4nagios]
     runs-on: ubuntu-latest
     env:
       BUILD_JOBS: 4
     steps:
       - uses: actions/checkout@v7
 
-      - run: make collect
+      - run: make ${{ matrix.target }}
 
       - uses: actions/upload-artifact@v7
         with:
-          name: centreon-collect-debs
+          name: ${{ matrix.target }}-debs
           path: dist/*.deb
           if-no-files-found: error
