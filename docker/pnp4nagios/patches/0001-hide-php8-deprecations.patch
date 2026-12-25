@@ -1,0 +1,14 @@
+Hide PHP 8 deprecation notices: Kohana turns them into an HTTP 500 "Unknown Error" page.
+Not in upstream pnp4nagios 0.6.27-5.
+
+--- a/share/pnp/index.php.in
++++ b/share/pnp/index.php.in
+@@ -92,7 +92,7 @@
+  * Set the error reporting level. Unless you have a special need, E_ALL is a
+  * good level for error reporting.
+  */
+-error_reporting(E_ALL & ~E_STRICT);
++error_reporting(E_ALL & ~E_STRICT & ~E_DEPRECATED);
+
+ /**
+  * Turning off display_errors will effectively disable Kohana error display

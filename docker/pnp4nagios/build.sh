@@ -8,6 +8,9 @@ work=$(mktemp -d)
 root=$work/root
 tar -xzf /opt/pnp4nagios.tar.gz -C "$work" --strip-components=1
 cd "$work"
+for p in /opt/pnp4nagios/patches/*.patch; do
+    patch -p1 --fuzz=0 -i "$p"
+done
 
 ./configure \
     --prefix=/usr/local/pnp4nagios \
@@ -28,10 +31,6 @@ make all
 # fakeroot: the Makefiles chown; NOSAMPLES: the samples are generated from a nagios.cfg
 fakeroot make DESTDIR="$root" NOSAMPLES=1 install install-init
 
-# a PHP 8 deprecation notice otherwise turns graph pages into "Unknown Error"
-index=$root/usr/local/pnp4nagios/share/index.php
-sed -i 's/^error_reporting(E_ALL & ~E_STRICT);$/error_reporting(E_ALL \& ~E_STRICT \& ~E_DEPRECATED);/' "$index"
-grep -q '~E_DEPRECATED' "$index"
 # pnp4nagios refuses to serve graphs while its installer page exists
 rm -f "$root/usr/local/pnp4nagios/share/install.php"
 install -D -m 0644 /opt/pnp4nagios/apache.conf "$root/etc/apache2/conf-available/pnp4nagios.conf"
