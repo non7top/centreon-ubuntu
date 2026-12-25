@@ -3,7 +3,7 @@ name: release
 on:
   push:
     branches: [master]
-    paths: [upstream.env, .github/workflows/release.yml]
+    paths: [upstream.env, docker/perl-libs/sources.txt, .github/workflows/release.yml]
   workflow_dispatch:
 
 permissions:
@@ -38,9 +38,9 @@ jobs:
       - run: mkdir -p .cache
 
       # one run builds everything: publishing replaces the whole apt repo
-      - run: make collect pnp4nagios
+      - run: make collect pnp4nagios perl-libs
 
-      - run: make install-test
+      - run: make install-test perl-test
 
       - id: sign-bin
         uses: non7top/apt-cosign/.github/actions/fetch-apt-cosign-sign@v0.9.1
