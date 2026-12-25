@@ -3,7 +3,10 @@ export DOCKER_GID := $(shell id -g)
 include upstream.env
 export COLLECT_VERSION COMMON_VERSION COLLECT_COMMIT PKG_RELEASE
 
-.PHONY: lint collect pnp4nagios
+.PHONY: lint collect pnp4nagios install-test
+
+install-test:
+	docker compose run --rm install-test; status=$$?; docker compose down; exit $$status
 
 pnp4nagios:
 	mkdir -p dist

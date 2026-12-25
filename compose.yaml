@@ -50,6 +50,15 @@ services:
       - ./dist:/out
     command: build-pnp4nagios
 
+  install-test:
+    image: ubuntu:26.04
+    # root: the test installs packages
+    labels: {<<: *labels, local.purpose: install test, local.lifecycle: disposable}
+    volumes:
+      - ./dist:/debs:ro
+      - ./docker/install-test.sh:/install-test.sh:ro
+    command: bash /install-test.sh
+
 volumes:
   ccache:
     name: centreon-ubuntu_ccache-cache

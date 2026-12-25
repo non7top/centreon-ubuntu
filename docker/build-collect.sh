@@ -45,6 +45,14 @@ find build -type f \( -name '*.so' -o -perm -u+x \) -print0 |
 
 rm -f packaging/centreon-collect/*{debuginfo,selinux}*.yaml packaging/centreon-common/*selinux*.yaml
 
+# libraries the upstream deb configs use but do not depend on
+add_depend() {
+    sed -i "s/^\( *\)- $2\$/&\n\1- $3/" "packaging/centreon-collect/$1.yaml"
+    grep -q -- "- $3\$" "packaging/centreon-collect/$1.yaml"
+}
+add_depend centreon-broker-core liblua5.4-0 librrd8t64
+add_depend centreon-connector-perl perl-base libperl5.40
+
 # variables read by the upstream nfpm files; a deb carries the distro in RELEASE
 export RELEASE="$PKG_RELEASE+ubuntu26.04" DIST="" ARCH=amd64 COMMIT_HASH=$COLLECT_COMMIT
 export RPM_SIGNING_KEY_FILE="" RPM_SIGNING_KEY_ID=""

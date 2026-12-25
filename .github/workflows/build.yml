@@ -26,6 +26,9 @@ jobs:
 
       - run: make ${{ matrix.target }}
 
+      - run: make install-test
+        if: matrix.target == 'collect'
+
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target }}-debs
