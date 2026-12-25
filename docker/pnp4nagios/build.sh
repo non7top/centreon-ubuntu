@@ -19,12 +19,14 @@ cd "$work"
     --with-nagios-group=centreon-engine \
     --with-http_user=www-data \
     --with-http_group=www-data \
+    --with-http_server=apache \
+    --with-http_server_base=/etc/apache2 \
     --with-http_confdir=/etc/apache2/conf-available \
     --with-init-type=systemd \
     --with-dist-type=debian
 make all
-# empty INSTALL_OPTS: no chown without root; not fullinstall: its sample-config needs nagios.cfg
-make DESTDIR="$root" INSTALL_OPTS= INIT_OPTS= install install-config install-init
+# fakeroot: the Makefiles chown; NOSAMPLES: the samples are generated from a nagios.cfg
+fakeroot make DESTDIR="$root" NOSAMPLES=1 install install-init
 
 # pnp4nagios refuses to serve graphs while its installer page exists
 rm -f "$root/usr/local/pnp4nagios/share/install.php"
@@ -63,7 +65,8 @@ EOF
 (cd "$root" && find . \( -type f -o -type l \) -printf '%y %P\n') |
     while read -r kind path; do
         if [[ $kind == l ]]; then
-            printf '  - src: "%s"\n    dst: "/%s"\n    type: symlink\n' "$(readlink "$root/$path")" "$path"
+            target=$(readlink "$root/$path")
+            printf '  - src: "%s"\n    dst: "/%s"\n    type: symlink\n' "${target#"$root"}" "$path"
             continue
         fi
         printf '  - src: "%s"\n    dst: "/%s"\n' "$root/$path" "$path"
