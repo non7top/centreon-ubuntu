@@ -17,7 +17,29 @@ services:
       - precommit:/cache
     command: pre-commit run --all-files
 
+  collect:
+    image: centreon-ubuntu-collect
+    build:
+      context: docker
+      dockerfile: collect.Dockerfile
+      args:
+        COLLECT_COMMIT: ${COLLECT_COMMIT:-}
+    user: "${DOCKER_UID:-1000}:${DOCKER_GID:-1000}"
+    labels: {<<: *labels, local.purpose: build centreon-collect, local.lifecycle: disposable}
+    environment:
+      - BUILD_JOBS
+      - COLLECT_VERSION
+      - COLLECT_COMMIT
+      - PKG_RELEASE
+    volumes:
+      - ./dist:/out
+      - ccache:/ccache
+    command: build-collect
+
 volumes:
+  ccache:
+    name: centreon-ubuntu_ccache-cache
+    labels: {<<: *labels, local.purpose: compiler cache, local.lifecycle: cache}
   precommit:
     name: centreon-ubuntu_precommit-cache
     labels: {<<: *labels, local.purpose: pre-commit hooks, local.lifecycle: cache}
