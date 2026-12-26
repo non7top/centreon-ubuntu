@@ -2,7 +2,7 @@
 # Attach dist/*.deb and their bundles to GitHub releases named after upstream's tags.
 set -euo pipefail
 
-: "${COLLECT_VERSION:?}" "${COMMON_VERSION:?}" "${GORGONE_VERSION:?}" "${LUACURL_VERSION:?}" "${GITHUB_SHA:?}"
+: "${COLLECT_VERSION:?}" "${COMMON_VERSION:?}" "${GORGONE_VERSION:?}" "${LUACURL_VERSION:?}" "${WEB_VERSION:?}" "${GITHUB_SHA:?}"
 cd dist
 
 release() {
@@ -35,8 +35,13 @@ release() {
 shopt -s nullglob
 release "centreon-common-$COMMON_VERSION" centreon-common_*.deb
 
+web=(centreon_*.deb centreon-web_*.deb centreon-central_*.deb centreon-poller_*.deb centreon-trap_*.deb
+    centreon-mariadb_*.deb centreon-mysql_*.deb)
+release "centreon-web-$WEB_VERSION" "${web[@]}"
+
 collect=()
 for deb in centreon-*.deb; do
+    [[ " ${web[*]} " == *" $deb "* ]] && continue
     case $deb in
         centreon-common_* | centreon-gorgone* | centreon-perl-libs*) ;;
         *) collect+=("$deb") ;;

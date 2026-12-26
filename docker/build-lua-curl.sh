@@ -2,7 +2,7 @@
 # Package lua-curl for Lua 5.4 into /out.
 set -euo pipefail
 
-: "${LUACURL_VERSION:?}" "${COLLECT_COMMIT:?}" "${PKG_RELEASE:?}"
+: "${LUACURL_VERSION:?}" "${COLLECT_COMMIT:?}" "${LUACURL_RELEASE:?}"
 
 rm -rf /tmp/src
 cp -r /opt/collect /tmp/src
@@ -18,7 +18,7 @@ sed -i '/^contents:/a\  - src: /tmp/src/lua-curl-src/LICENSE\n    dst: /usr/shar
 grep -q /tmp/src/lua-curl-src/LICENSE "$config"
 
 # variables read by the upstream nfpm file; a deb carries the distro in RELEASE
-export VERSION=$LUACURL_VERSION RELEASE="$PKG_RELEASE+ubuntu26.04" DIST="" ARCH=amd64
+export VERSION=$LUACURL_VERSION RELEASE="$LUACURL_RELEASE+ubuntu26.04" DIST="" ARCH=amd64
 export COMMIT_HASH=$COLLECT_COMMIT RPM_SIGNING_KEY_FILE="" RPM_SIGNING_KEY_ID=""
 cd "${config%/*}"
 nfpm package --config lua-curl.yaml --packager deb --target /out/
