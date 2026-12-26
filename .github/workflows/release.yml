@@ -38,9 +38,9 @@ jobs:
       - run: mkdir -p .cache
 
       # one run builds everything: publishing replaces the whole apt repo
-      - run: make collect pnp4nagios perl-libs gorgone lua-curl
+      - run: make collect pnp4nagios perl-libs gorgone lua-curl web
 
-      - run: make install-test perl-test gorgone-test lua-curl-test
+      - run: make install-test perl-test gorgone-test lua-curl-test web-test
 
       - id: sign-bin
         uses: non7top/apt-cosign/.github/actions/fetch-apt-cosign-sign@v0.9.1

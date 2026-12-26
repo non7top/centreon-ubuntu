@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [collect, pnp4nagios, perl-libs, gorgone, lua-curl]
+        target: [collect, pnp4nagios, perl-libs, gorgone, lua-curl, web]
     runs-on: ubuntu-latest
     env:
       BUILD_JOBS: 4
@@ -61,6 +61,16 @@ jobs:
 
       - run: make lua-curl-test
         if: matrix.target == 'lua-curl'
+
+      # the other packages come from the releases, so this job does not rebuild them
+      - if: matrix.target == 'web'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -a
+          . ./upstream.env
+          ci/fetch-released.sh
+          make lua-curl web-test
 
       - uses: actions/upload-artifact@v7
         with:

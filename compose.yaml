@@ -93,15 +93,35 @@ services:
     labels: {<<: *labels, local.purpose: build lua-curl, local.lifecycle: disposable}
     environment:
       - LUACURL_VERSION
+      - LUACURL_RELEASE
       - COLLECT_COMMIT
-      - PKG_RELEASE
     volumes:
       - ./dist:/out
     command: build-lua-curl
 
+  web:
+    image: centreon-ubuntu-web
+    build:
+      context: docker
+      dockerfile: web.Dockerfile
+      args:
+        WEB_COMMIT: ${WEB_COMMIT:-}
+    user: "${DOCKER_UID:-1000}:${DOCKER_GID:-1000}"
+    labels: {<<: *labels, local.purpose: build centreon-web, local.lifecycle: disposable}
+    environment:
+      - WEB_VERSION
+      - WEB_COMMIT
+      - PKG_RELEASE
+    volumes:
+      - ./dist:/out
+      - ${WEB_CACHE:-web}:/cache
+    command: build-web
+
   install-test:
     image: ubuntu:26.04
     # root: the test installs packages
+    environment:
+      - WEB_COMMIT
     labels: {<<: *labels, local.purpose: install test, local.lifecycle: disposable}
     volumes:
       - ./dist:/debs:ro
@@ -109,6 +129,9 @@ services:
     command: bash /tests/install-test.sh
 
 volumes:
+  web:
+    name: centreon-ubuntu_web-cache
+    labels: {<<: *labels, local.purpose: pnpm and composer downloads, local.lifecycle: cache}
   collect:
     name: centreon-ubuntu_collect-cache
     labels: {<<: *labels, local.purpose: vcpkg and compiler cache, local.lifecycle: cache}
