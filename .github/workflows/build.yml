@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [collect, pnp4nagios, perl-libs, gorgone]
+        target: [collect, pnp4nagios, perl-libs, gorgone, lua-curl]
     runs-on: ubuntu-latest
     env:
       BUILD_JOBS: 4
@@ -58,6 +58,9 @@ jobs:
 
       - run: make perl-libs gorgone-test
         if: matrix.target == 'gorgone'
+
+      - run: make lua-curl-test
+        if: matrix.target == 'lua-curl'
 
       - uses: actions/upload-artifact@v7
         with:

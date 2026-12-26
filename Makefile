@@ -1,9 +1,9 @@
 export DOCKER_UID := $(shell id -u)
 export DOCKER_GID := $(shell id -g)
 include upstream.env
-export COLLECT_VERSION COMMON_VERSION COLLECT_COMMIT GORGONE_VERSION GORGONE_COMMIT PKG_RELEASE
+export COLLECT_VERSION COMMON_VERSION COLLECT_COMMIT GORGONE_VERSION GORGONE_COMMIT LUACURL_VERSION LUACURL_COMMIT PKG_RELEASE
 
-.PHONY: lint collect gorgone pnp4nagios perl-libs install-test gorgone-test perl-test
+.PHONY: lint collect gorgone pnp4nagios perl-libs install-test gorgone-test perl-test lua-curl lua-curl-test
 
 gorgone:
 	mkdir -p dist
@@ -13,6 +13,14 @@ gorgone:
 # needs the packages of both gorgone and perl-libs in dist/
 gorgone-test:
 	docker compose run --rm install-test bash /tests/gorgone-test.sh; status=$$?; docker compose down; exit $$status
+
+lua-curl:
+	mkdir -p dist
+	docker compose build lua-curl
+	docker compose run --rm lua-curl; status=$$?; docker compose down; exit $$status
+
+lua-curl-test:
+	docker compose run --rm install-test bash /tests/lua-curl-test.sh; status=$$?; docker compose down; exit $$status
 
 perl-libs:
 	mkdir -p dist

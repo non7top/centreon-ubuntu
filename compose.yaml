@@ -81,6 +81,24 @@ services:
       - ./dist:/out
     command: build-gorgone
 
+  lua-curl:
+    image: centreon-ubuntu-lua-curl
+    build:
+      context: docker
+      dockerfile: lua-curl.Dockerfile
+      args:
+        COLLECT_COMMIT: ${COLLECT_COMMIT:-}
+        LUACURL_COMMIT: ${LUACURL_COMMIT:-}
+    user: "${DOCKER_UID:-1000}:${DOCKER_GID:-1000}"
+    labels: {<<: *labels, local.purpose: build lua-curl, local.lifecycle: disposable}
+    environment:
+      - LUACURL_VERSION
+      - COLLECT_COMMIT
+      - PKG_RELEASE
+    volumes:
+      - ./dist:/out
+    command: build-lua-curl
+
   install-test:
     image: ubuntu:26.04
     # root: the test installs packages

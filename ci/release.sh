@@ -2,7 +2,7 @@
 # Attach dist/*.deb and their bundles to GitHub releases named after upstream's tags.
 set -euo pipefail
 
-: "${COLLECT_VERSION:?}" "${COMMON_VERSION:?}" "${GORGONE_VERSION:?}" "${GITHUB_SHA:?}"
+: "${COLLECT_VERSION:?}" "${COMMON_VERSION:?}" "${GORGONE_VERSION:?}" "${LUACURL_VERSION:?}" "${GITHUB_SHA:?}"
 cd dist
 
 release() {
@@ -46,6 +46,8 @@ release "centreon-collect-$COLLECT_VERSION" "${collect[@]}"
 
 # upstream builds perl-libs with gorgone and gives it no tag of its own
 release "centreon-gorgone-$GORGONE_VERSION" centreon-gorgone*.deb centreon-perl-libs*.deb
+
+release "lua-curl-$LUACURL_VERSION" lua-curl_*.deb
 
 # CPAN libraries are tagged <package>-<CPAN version>
 for deb in lib*.deb; do
