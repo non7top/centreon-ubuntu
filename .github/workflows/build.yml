@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [collect, pnp4nagios, perl-libs]
+        target: [collect, pnp4nagios, perl-libs, gorgone]
     runs-on: ubuntu-latest
     env:
       BUILD_JOBS: 4
@@ -55,6 +55,9 @@ jobs:
 
       - run: make perl-test
         if: matrix.target == 'perl-libs'
+
+      - run: make perl-libs gorgone-test
+        if: matrix.target == 'gorgone'
 
       - uses: actions/upload-artifact@v7
         with:

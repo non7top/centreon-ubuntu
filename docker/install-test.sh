@@ -5,7 +5,8 @@ set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 rm -rf /var/lib/apt/lists/*
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends /debs/centreon*.deb
+shopt -s nullglob
+apt-get install -y -qq --no-install-recommends /debs/centreon*.deb /debs/lib*.deb
 
 missing=$(
     dpkg-query -W -f='${db:Status-Status} ${Package}\n' 'centreon*' |

@@ -1,0 +1,13 @@
+Upstream bug: periodic_exec is a plain sub with no $self, so the scom module does not compile.
+
+--- a/gorgone/gorgone/modules/plugins/scom/class.pm
++++ b/gorgone/gorgone/modules/plugins/scom/class.pm
+@@ -476,7 +476,7 @@ sub periodic_exec {
+         exit(0);
+     }
+
+-    if (time() - $self->{resync_time} > $connector->{last_resync_time}) {
++    if (time() - $connector->{resync_time} > $connector->{last_resync_time}) {
+         $connector->{last_resync_time} = time();
+         $connector->action_scomresync();
+     }
