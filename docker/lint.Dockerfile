@@ -1,4 +1,4 @@
-FROM python:3.14-slim
+FROM python:3.15-slim
 LABEL local.repo="non7top/centreon-ubuntu" local.purpose="lint" local.lifecycle="disposable"
 RUN rm -rf /var/lib/apt/lists/* \
     && apt-get update \
